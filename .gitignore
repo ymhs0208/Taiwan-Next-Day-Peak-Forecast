@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+reproduced_official/
+validation/
+output/
+own_base/
+own_validation/
+data/observed_daily.csv

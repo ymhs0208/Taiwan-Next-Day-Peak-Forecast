@@ -1,0 +1,13 @@
+,pearson_r
+lag_1_mw,0.81750
+lag_7_mw,0.81434
+lag_14_mw,0.78637
+past_7_mean_mw,0.80117
+year_sin,-0.36136
+year_cos,-0.70711
+weekday_1,0.12509
+weekday_2,0.11285
+weekday_3,0.09100
+weekday_4,0.09522
+weekday_5,-0.21063
+weekday_6,-0.30811
