@@ -20,6 +20,16 @@ plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 110
 pd.set_option("display.width", 160); pd.set_option("display.max_columns", 30)
 DATA = "data"; RAW = "raw"; FIG = "figs"; RS = 42
+from pathlib import Path
+from IPython.display import HTML
+def repo_file(rel):
+    """原 repo 的比對檔案：GitHub 版位於 repo 根目錄（final_project 的上一層 ../data、../results）；
+    若單獨執行且 repo 根目錄沒有該檔，改讀本機參考副本 raw/repo/。"""
+    gh = Path("..") / rel
+    return gh if gh.exists() else Path(RAW) / "repo" / rel
+def show_dash(df):
+    """僅用於顯示表格：缺值／不適用的格子顯示為「—」，其他格子維持 pandas 原本的顯示格式；不影響 df 本身的數值與後續計算。"""
+    return HTML(df.to_html(na_rep="—"))
 TRAIN_END, TEST_START = "2025-12-31", "2026-01-01"
 DOW = ["一", "二", "三", "四", "五", "六", "日"]
 def savefig(name):
@@ -177,7 +187,7 @@ ax.set_title("圖 5　每日尖峰負載相對前後 7 天同日型中位數的�
 A.round(1)
 
 # %% [code] repo_check
-o = pd.read_csv(f"{RAW}/repo/data/official_2025_aug_nov.csv", parse_dates=["date"]).set_index("date")
+o = pd.read_csv(repo_file("data/official_2025_aug_nov.csv"), parse_dates=["date"]).set_index("date")
 o["repo_peak_mw"] = o.official_peak_kw / 1000
 cmp = o.join(d.peak_mw)
 cmp["差異_MW"] = cmp.peak_mw - cmp.repo_peak_mw
@@ -186,7 +196,7 @@ print(f"差異（#19995 − repo）：平均 {cmp.差異_MW.mean():+.3f} MW｜�
       f"相對誤差最大 {(cmp.差異_MW.abs()/cmp.repo_peak_mw).max()*100:.4f}%")
 print("差異的分布（MW）：", cmp.差異_MW.round(1).value_counts().sort_index().to_dict())
 print("※ #19995 以 0.1 萬瓩（1 MW）為最小單位，repo 月報抄錄到 0.1 kW；差異全部 ≤ 0.5 MW，就是四捨五入造成的。")
-oc = pd.read_csv(f"{RAW}/repo/data/official_check.csv", parse_dates=["date"]).set_index("date")
+oc = pd.read_csv(repo_file("data/official_check.csv"), parse_dates=["date"]).set_index("date")
 oc2 = oc.join(d[["supply_mw", "peak_mw", "reserve_mw", "reserve_pct"]])
 print(f"\nrepo official_check.csv（{len(oc)} 天，含供電能力與備轉）比對：")
 print({"供電能力最大差 MW": round((oc2.official_supply_mw - oc2.supply_mw).abs().max(), 3),
@@ -301,7 +311,7 @@ def comp(series):
 repo_s = (o.official_peak_kw / 1000).asfreq("D")
 q_repo, y_repo, ntr = comp(repo_s)
 q_195, y_195, _ = comp(d.peak_mw.loc["2025-08-01":"2025-11-30"].asfreq("D"))
-val = json.load(open(f"{RAW}/repo/results/validation.json"))["official"]["all"]
+val = json.load(open(repo_file("results/validation.json")))["official"]["all"]
 lab = {"yesterday": "前一日基準", "weekly": "上週同日基準", "linear": "固定線性（8–9 月擬合）", "knn5": "KNN K=5（8–9 月擬合）", "linear_rolling28": "28 日滾動線性"}
 RB = pd.DataFrame({"方法": [lab[c] for c in q_repo],
                    "repo validation.json MAE": [val[c]["mae"] for c in q_repo],
@@ -374,7 +384,7 @@ for ax, nm in zip(axes[1:], ["標準化", "未縮放"]):
     ax.set_xlabel("預測等級"); ax.set_ylabel("實際等級")
     ax.set_title(f"({'b' if nm=='標準化' else 'c'}) {nm} K={clf_best[nm].best_params_['kneighborsclassifier__n_neighbors']}｜Acc {accuracy_score(yte_c, clf_best[nm].pred):.3f}")
 plt.suptitle("圖 8　KNN 分類：預測明日尖峰負載等級（測試集 2026）"); savefig("08_knn_clf")
-RC.round(3)
+show_dash(RC.round(3))
 
 # %% [code] clf_report
 print(classification_report(yte_c, clf_best["標準化"].pred, labels=LV, digits=3))
@@ -576,7 +586,7 @@ mt.columns = pd.MultiIndex.from_tuples([("2025 年", "核電出力 MW"), ("2025 
                                         ("2026 年", "核電出力 MW"), ("2026 年", "備轉率平均 %"), ("2026 年", "備轉率最低 %")])
 mt.columns = ["2025 核電出力 MW", "2025 備轉率平均 %", "2025 備轉率最低 %", "2026 核電出力 MW", "2026 備轉率平均 %", "2026 備轉率最低 %"]
 mt.index.name = "月份"
-mt.round(2)
+show_dash(mt.round(2))
 
 # %% [code] nuc_history_plot
 fig, ax = plt.subplots(figsize=(14, 4.4))
@@ -718,7 +728,7 @@ AL.append({"情境": "對照（基準情境）：沿用前一日備轉率", "實
            "準確率": (tp + tn) / len(T), "召回率": tp / act0.sum(), "精確率": tp / pr0.sum(), "F1": 2 * tp / (2 * tp + fp + fn)})
 ALT = pd.DataFrame(AL).set_index("情境")
 print("預測備轉率與實際備轉率的平均絕對差（基準情境）：", round((RP[(names[0], '隔日預測尖峰')] - T.reserve_pct).abs().mean(), 2), "個百分點")
-ALT.round(3)
+show_dash(ALT.round(3))
 
 # %% [code] nuc_alert_plot
 b0 = names[0]

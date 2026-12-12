@@ -4,10 +4,10 @@
 
 ## 機器學習期末專題
 
-本分支在 [`final_project/`](final_project/) 收錄完成的期末專題**隔日尖峰用電預測與核電回歸情境分析**：迴歸、KNN、k-means、台電開放資料 [#19995](https://data.gov.tw/dataset/19995)、2026 核電回歸情境試算，以及 47 頁報告。
+本分支在 [`final_project/`](final_project/) 收錄完成的期末專題**隔日尖峰用電預測與核電回歸情境分析**：迴歸、KNN、k-means、台電開放資料 [#19995](https://data.gov.tw/dataset/19995)、2026 核電回歸情境試算，以及 48 頁報告。重跑 `final_project/` 需要 Python 3.12 以上（另需 Noto Sans CJK TC 與 Chrome／Chromium 才能重建 PDF）。
 
 - 筆記本：[`final_project/台灣用電尖峰_機器學習期末專題.ipynb`](final_project/台灣用電尖峰_機器學習期末專題.ipynb)
-- 報告：[`final_project/台灣用電尖峰_機器學習期末專題_報告.pdf`](final_project/台灣用電尖峰_機器學習期末專題_報告.pdf)（47 頁）與同名 [HTML](final_project/台灣用電尖峰_機器學習期末專題_報告.html)
+- 報告：[`final_project/台灣用電尖峰_機器學習期末專題_報告.pdf`](final_project/台灣用電尖峰_機器學習期末專題_報告.pdf)（48 頁）與同名 [HTML](final_project/台灣用電尖峰_機器學習期末專題_報告.html)
 - 21 張圖、清理後資料與原始資料：[`final_project/figs/`](final_project/figs/)、[`final_project/data/`](final_project/data/)、[`final_project/raw/`](final_project/raw/)
 - 重現步驟與檔案說明見 [`final_project/README.md`](final_project/README.md)
 
