@@ -1,4 +1,4 @@
-"""把台電 #19995 原始 CSV（萬瓩）與人事行政總處辦公日曆整理成 data/daily_power.csv（MW）。"""
+"""把台電 #19995 原始 CSV（萬瓩）與人事行政總處辦公日曆整理成 data/daily_power.csv（MW）；並把 Open-Meteo 日氣溫原始 JSON（raw/openmeteo_*.json）整理成 data/daily_weather.csv。"""
 import re, unicodedata, pandas as pd, numpy as np
 RAW = "raw"
 df = pd.read_csv(f"{RAW}/taipower_19995_001.csv", encoding="utf-8-sig", dtype=str)
@@ -29,3 +29,18 @@ out["dgpa_note"] = out.dgpa_note.fillna("")
 out["labor_day_2025"] = (out.date == "2025-05-01").astype(int)
 out.to_csv("data/daily_power.csv", index=False, float_format="%.3f")
 print(out.shape, out.date.min().date(), out.date.max().date())
+
+# ── Open-Meteo 日氣溫（raw/openmeteo_*.json，由 scripts/fetch_weather.py 下載）→ data/daily_weather.csv ──
+import json
+CITY = {"taipei": "台北", "taichung": "台中", "kaohsiung": "高雄"}
+w = pd.DataFrame({"date": out.date})
+for c in CITY:
+    js = json.load(open(f"{RAW}/openmeteo_{c}.json", encoding="utf-8"))
+    t = pd.DataFrame(js["daily"]).rename(columns={"time": "date"}); t["date"] = pd.to_datetime(t.date)
+    t = t.rename(columns={"temperature_2m_max": f"tmax_{c}", "temperature_2m_mean": f"tmean_{c}", "temperature_2m_min": f"tmin_{c}"})
+    w = w.merge(t, on="date", how="left")
+for k in ["tmax", "tmean", "tmin"]:
+    w[f"{k}_tw"] = w[[f"{k}_{c}" for c in CITY]].mean(axis=1)   # 三都等權平均
+assert len(w) == len(out) and w.isna().sum().sum() == 0, "氣溫資料有缺漏日"
+w.to_csv("data/daily_weather.csv", index=False, float_format="%.2f")
+print("daily_weather:", w.shape, w.date.min().date(), w.date.max().date(), "缺值", int(w.isna().sum().sum()))

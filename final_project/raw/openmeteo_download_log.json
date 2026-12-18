@@ -1,0 +1,24 @@
+{
+ "taipei": {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=25.033&longitude=121.5654&start_date=2025-01-01&end_date=2026-11-29&daily=temperature_2m_max%2Ctemperature_2m_mean%2Ctemperature_2m_min&timezone=Asia%2FTaipei",
+  "n_days": 698,
+  "grid_lat": 25.06151,
+  "grid_lon": 121.5194,
+  "elevation": 12.0
+ },
+ "taichung": {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=24.1477&longitude=120.6736&start_date=2025-01-01&end_date=2026-11-29&daily=temperature_2m_max%2Ctemperature_2m_mean%2Ctemperature_2m_min&timezone=Asia%2FTaipei",
+  "n_days": 698,
+  "grid_lat": 24.147627,
+  "grid_lon": 120.70138,
+  "elevation": 86.0
+ },
+ "kaohsiung": {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=22.6273&longitude=120.3014&start_date=2025-01-01&end_date=2026-11-29&daily=temperature_2m_max%2Ctemperature_2m_mean%2Ctemperature_2m_min&timezone=Asia%2FTaipei",
+  "n_days": 698,
+  "grid_lat": 22.671352,
+  "grid_lon": 120.31185,
+  "elevation": 8.0
+ },
+ "downloaded_at": "2026-12-17T21:49:22+08:00"
+}
